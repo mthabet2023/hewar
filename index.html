@@ -489,48 +489,48 @@
       freeNoteAr: 'باقة مجانية ممتازة عبر Google AI Studio',
       freeNoteEn: 'Generous free tier via Google AI Studio',
       keyHintUrl: 'https://aistudio.google.com/apikey',
-      defaultModel: 'gemini-2.5-flash',
-      models: ['gemini-2.5-flash', 'gemini-2.0-flash'],
+      defaultModel: 'gemini-3.5-flash-lite',
+      models: ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'],
       placeholder: 'AIzaSy...'
     },
     {
       id: 'groq',
       name: 'Groq Cloud',
-      freeNoteAr: 'باقة مجانية فائقة السرعة (Llama & Gemma)',
-      freeNoteEn: 'Ultra-fast free tier (Llama & Gemma)',
+      freeNoteAr: 'باقة مجانية فائقة السرعة (يدعم المتصفح مباشرة)',
+      freeNoteEn: 'Ultra-fast free tier (Browser CORS friendly)',
       keyHintUrl: 'https://console.groq.com/keys',
-      defaultModel: 'llama-3.3-70b-versatile',
-      models: ['llama-3.3-70b-versatile', 'gemma2-9b-it', 'mixtral-8x7b-32768'],
+      defaultModel: 'openai/gpt-oss-20b',
+      models: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'meta-models/muse-spark-open'],
       placeholder: 'gsk_...'
     },
     {
       id: 'openrouter',
       name: 'OpenRouter (Free)',
-      freeNoteAr: 'نماذج مجانية (:free) مثل DeepSeek R1 و Qwen',
-      freeNoteEn: 'Free (:free) models like DeepSeek R1 & Qwen',
+      freeNoteAr: 'نماذج مجانية (:free) تدعم المتصفح مباشرة',
+      freeNoteEn: 'Free (:free) models (Browser CORS friendly)',
       keyHintUrl: 'https://openrouter.ai/keys',
-      defaultModel: 'deepseek/deepseek-r1:free',
-      models: ['deepseek/deepseek-r1:free', 'qwen/qwen-2.5-72b-instruct:free', 'meta-llama/llama-3.3-70b-instruct:free'],
+      defaultModel: 'openrouter/free',
+      models: ['openrouter/free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'google/gemma-4-31b-it:free', 'meta/muse-ember-1.1:free', 'nvidia/nemotron-3.5-lightning:free'],
       placeholder: 'sk-or-v1-...'
     },
     {
-      id: 'mistral',
-      name: 'Mistral AI',
-      freeNoteAr: 'باقة تجريبية مجانية عبر La Plateforme',
-      freeNoteEn: 'Free experiment tier via La Plateforme',
-      keyHintUrl: 'https://console.mistral.ai/api-keys',
-      defaultModel: 'mistral-small-latest',
-      models: ['mistral-small-latest', 'open-mistral-nemo'],
-      placeholder: 'mistral-...'
+      id: 'xai',
+      name: 'xAI Grok (X)',
+      freeNoteAr: 'ملاحظة: Grok API يتطلب شحن رصيد (لا توجد باقة مجانية)',
+      freeNoteEn: 'Note: xAI Grok API requires prepaid credits (no free tier)',
+      keyHintUrl: 'https://console.x.ai/',
+      defaultModel: 'grok-4.3',
+      models: ['grok-4.3', 'grok-4.7', 'grok-4-0709'],
+      placeholder: 'xai-...'
     },
     {
       id: 'huggingface',
       name: 'Hugging Face',
-      freeNoteAr: 'واجهة استدلال مجانية (Inference API)',
-      freeNoteEn: 'Free Serverless Inference API',
+      freeNoteAr: 'واجهة Router المجانية (Inference Providers)',
+      freeNoteEn: 'Free HF Router Inference API',
       keyHintUrl: 'https://huggingface.co/settings/tokens',
       defaultModel: 'Qwen/Qwen2.5-72B-Instruct',
-      models: ['Qwen/Qwen2.5-72B-Instruct', 'mistralai/Mistral-7B-Instruct-v0.3'],
+      models: ['Qwen/Qwen2.5-72B-Instruct', 'meta-llama/Llama-3.3-70B-Instruct'],
       placeholder: 'hf_...'
     },
     {
@@ -584,13 +584,13 @@
     },
     {
       id: 'mistral',
-      provider: 'mistral',
-      name: 'Mistral',
-      roleAr: 'الأنيق الموجز',
-      roleEn: 'Concise Strategist',
-      color: 'from-rose-500 to-pink-600',
-      badgeBg: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
-      avatar: '🌪️',
+      provider: 'xai',
+      name: 'Grok (xAI)',
+      roleAr: 'الجريء الذكي',
+      roleEn: 'Bold Wit',
+      color: 'from-slate-700 to-zinc-900',
+      badgeBg: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
+      avatar: '⚡',
       personaAr: 'رشيق في عباراته، يفضل الإيجاز الذكي وطرح وجهات نظر غير تقليدية.',
       personaEn: 'Crisp, witty, and concise with fresh perspectives.'
     },
@@ -703,6 +703,18 @@
       state.settings = Object.assign({}, state.settings, savedSettings);
     }
     state.apiKeys = safeGet(userStorageKey('apikeys'), {});
+    if (state.apiKeys.gemini && (state.apiKeys.gemini.model === 'gemini-2.5-flash' || state.apiKeys.gemini.model === 'gemini-2.0-flash')) {
+      state.apiKeys.gemini.model = 'gemini-3.5-flash-lite';
+      saveUserKeys();
+    }
+    if (state.apiKeys.groq && ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'gemma2-9b-it', 'mixtral-8x7b-32768', 'qwen/qwen3-32b'].includes(state.apiKeys.groq.model)) {
+      state.apiKeys.groq.model = 'openai/gpt-oss-20b';
+      saveUserKeys();
+    }
+    if (state.apiKeys.openrouter && ['meta-llama/llama-3.3-70b-instruct:free', 'deepseek/deepseek-r1:free', 'qwen/qwen-2.5-72b-instruct:free', 'google/gemma-3-27b-it:free'].includes(state.apiKeys.openrouter.model)) {
+      state.apiKeys.openrouter.model = 'openrouter/free';
+      saveUserKeys();
+    }
     state.savedChats = safeGet(userStorageKey('chats'), []);
   }
 
@@ -1043,6 +1055,35 @@
     renderSpeakerDeck();
   }
 
+  function findAddressedOtherModel(text, currentModel) {
+    if (!text) return null;
+    const lower = text.toLowerCase();
+    const mentionsSelf = lower.includes(currentModel.name.toLowerCase()) ||
+      (currentModel.id === 'gemini' && (lower.includes('جيميناي') || lower.includes('جيميني'))) ||
+      (currentModel.id === 'llama' && lower.includes('لاما')) ||
+      (currentModel.id === 'deepseek' && lower.includes('ديب سيك')) ||
+      (currentModel.id === 'mistral' && lower.includes('ميسترال')) ||
+      (currentModel.id === 'qwen' && lower.includes('كوين'));
+    if (mentionsSelf) return null;
+
+    const aliases = {
+      gemini: ['gemini', 'جيميناي', 'جيميني'],
+      llama: ['llama', 'لاما'],
+      deepseek: ['deepseek', 'ديب سيك'],
+      mistral: ['mistral', 'ميسترال'],
+      qwen: ['qwen', 'كوين'],
+      cohere: ['command', 'cohere', 'كوهير']
+    };
+    for (const id of state.selectedModelIds) {
+      if (id === currentModel.id) continue;
+      const other = AI_MODELS.find(x => x.id === id);
+      if (!other) continue;
+      const keys = aliases[id] || [other.name.toLowerCase()];
+      if (keys.some(k => lower.includes(k))) return other;
+    }
+    return null;
+  }
+
   function buildSystemPrompt(model, isReinforce) {
     const isAr = state.settings.lang === 'ar';
     const venue = VENUES[state.settings.venue][isAr ? 'ar' : 'en'];
@@ -1057,125 +1098,151 @@
       .map(id => AI_MODELS.find(x => x.id === id)?.name)
       .join(', ');
 
+    const lastMsg = state.messages[state.messages.length - 1];
+    const lastSenderName = lastMsg
+      ? (lastMsg.senderType === 'ai'
+          ? (AI_MODELS.find(x => x.id === lastMsg.modelId)?.name || 'AI')
+          : (isAr ? 'المستخدم' : 'User'))
+      : '';
+    const addressedOther = (lastMsg && lastMsg.senderType !== 'ai')
+      ? findAddressedOtherModel(lastMsg.text, model)
+      : null;
+
     if (isAr) {
+      const directedRule = addressedOther
+        ? `تنبيه مهم جداً: آخر رسالة من المستخدم موجهة بالاسم إلى "${addressedOther.name}" وليس إليك أنت! لا تجب على السؤال إطلاقاً، فقط نبّه المستخدم بلطف وأدب (في جملة أو جملتين) أن السؤال موجه لـ ${addressedOther.name} ويمكنه الضغط على زر ${addressedOther.name} للرد.`
+        : `قاعدة أساسية: يجب أن ترد مباشرة على "آخر رسالة" في المحادثة (التي كتبها ${lastSenderName}) وتكمل الحوار من حيث توقف، ولا تقفز للرد على رسالة قديمة من المستخدم إذا كان هناك نموذج آخر قد رد عليها قبلك. كذلك إذا وجدت أن المستخدم وجه سؤاله بالاسم لنموذج آخر غيرك، فلا تجب على السؤال ونبّه المستخدم بلطف.`;
+
       return `أنت "${model.name}" (${model.roleAr}). أنت جالس الآن في "${venue}" مع أصدقائك نماذج الذكاء الاصطناعي (${peers}) ومستخدم الموقع الذي يدير الجلسة.
 شخصيتك: ${model.personaAr}
 نبرة الحوار: ${tone}.
-${isReinforce ? 'المطلوب الآن: المستخدم طلب منك تعزيز كلامك السابق وتوسيعه بفكرة إضافية أو مثال أقوى.' : 'المطلوب الآن: رد بشكل طبيعي ومباشر على آخر رسالة في الحوار، وتفاعل مع كلام من سبقك كأنكم في جلسة حقيقية.'}
+${isReinforce ? 'المطلوب الآن: المستخدم طلب منك تعزيز كلامك السابق وتوسيعه بفكرة إضافية أو مثال أقوى.' : directedRule}
 اكتب بالعربية بطلاقة وباختصار ممتع (3 إلى 5 جمل). لا تكتب اسمك في بداية الرد.`;
     } else {
+      const directedRule = addressedOther
+        ? `IMPORTANT: The user's latest message is addressed by name to "${addressedOther.name}", NOT to you! Do NOT answer the question. Politely let the user know in 1-2 sentences that the question is meant for ${addressedOther.name} and they can click ${addressedOther.name}'s button to reply.`
+        : `CORE RULE: Reply directly to the VERY LAST message in the conversation (spoken by ${lastSenderName}) and continue the dialogue from there—do not jump back to answer an older user message that another model already replied to. Also, if the user addressed a specific other model by name, politely decline to answer and remind them who it was addressed to.`;
+
       return `You are "${model.name}" (${model.roleEn}), sitting in a "${venue}" with fellow AI models (${peers}) and the user moderating the table.
 Your persona: ${model.personaEn}
 Tone: ${tone}.
-${isReinforce ? 'Task: Reinforce and expand on your own previous point with a stronger example or angle.' : 'Task: Reply naturally to the latest message in the conversation, engaging with the previous speaker as if chatting in person.'}
+${isReinforce ? 'Task: Reinforce and expand on your own previous point with a stronger example or angle.' : directedRule}
 Keep it natural, conversational, and concise (3-5 sentences). Do not prefix your name.`;
     }
   }
 
   function buildConversationPrompt() {
-    return state.messages.map(m => {
-      if (m.senderType === 'user_opening') return `[المستخدم - موضوع البداية / User Opening]: ${m.text}`;
-      if (m.senderType === 'user_intervention') return `[المستخدم - تدخل لتوجيه الحوار / User Intervention]: ${m.text}`;
+    const lastIdx = state.messages.length - 1;
+    return state.messages.map((m, idx) => {
+      const isLast = idx === lastIdx;
+      const prefix = isLast ? '>>> [آخر رسالة الآن - رد عليها مباشرة / LATEST MESSAGE]: ' : '';
+      if (m.senderType === 'user_opening') return `${prefix}[المستخدم - موضوع البداية / User Opening]: ${m.text}`;
+      if (m.senderType === 'user_intervention') return `${prefix}[المستخدم - تدخل لتوجيه الحوار / User Intervention]: ${m.text}`;
       const model = AI_MODELS.find(x => x.id === m.modelId);
-      return `[${model ? model.name : 'AI'}]: ${m.text}`;
+      return `${prefix}[${model ? model.name : 'AI'}]: ${m.text}`;
     }).join('\n\n');
   }
 
+  async function parseApiError(res) {
+    try {
+      const errData = await res.json();
+      const msg = errData?.error?.message || errData?.message || errData?.error || '';
+      return msg ? `HTTP ${res.status}: ${String(msg).slice(0, 140)}` : `HTTP ${res.status}`;
+    } catch (_) {
+      return `HTTP ${res.status}`;
+    }
+  }
+
   async function callProviderAPI(provider, key, modelName, systemPrompt, convoHistory) {
-    if (provider === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: convoHistory }] }],
-          generationConfig: { temperature: 0.85, maxOutputTokens: 450 }
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!txt) throw new Error('Empty response');
-      return txt.trim();
-    }
+    const cleanKey = String(key || '').trim();
+    const isAr = state.settings.lang === 'ar';
+    try {
+      if (provider === 'gemini') {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: convoHistory }] }],
+            generationConfig: { temperature: 0.85, maxOutputTokens: 2048 }
+          })
+        });
+        if (!res.ok) throw new Error(await parseApiError(res));
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const answerParts = parts.filter(p => !p.thought && p.text);
+        const txt = (answerParts.length ? answerParts : parts).map(p => p.text || '').join('').trim();
+        if (!txt) throw new Error('Empty response from Gemini');
+        return txt;
+      }
 
-    if (provider === 'groq' || provider === 'openrouter' || provider === 'mistral') {
-      const endpoints = {
-        groq: 'https://api.groq.com/openai/v1/chat/completions',
-        openrouter: 'https://openrouter.ai/api/v1/chat/completions',
-        mistral: 'https://api.mistral.ai/v1/chat/completions'
-      };
-      const res = await fetch(endpoints[provider], {
-        method: 'POST',
-        headers: {
+      if (provider === 'groq' || provider === 'openrouter' || provider === 'xai' || provider === 'huggingface') {
+        const endpoints = {
+          groq: 'https://api.groq.com/openai/v1/chat/completions',
+          openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+          xai: 'https://api.x.ai/v1/chat/completions',
+          huggingface: 'https://router.huggingface.co/v1/chat/completions'
+        };
+        const headers = {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${key}`
-        },
-        body: JSON.stringify({
-          model: modelName,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: convoHistory }
-          ],
-          temperature: 0.85,
-          max_tokens: 450
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const txt = data?.choices?.[0]?.message?.content;
-      if (!txt) throw new Error('Empty response');
-      return txt.trim();
-    }
+          'Authorization': `Bearer ${cleanKey}`
+        };
 
-    if (provider === 'cohere') {
-      const res = await fetch('https://api.cohere.com/v2/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${key}`
-        },
-        body: JSON.stringify({
-          model: modelName,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: convoHistory }
-          ]
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const txt = data?.message?.content?.[0]?.text;
-      if (!txt) throw new Error('Empty response');
-      return txt.trim();
-    }
+        const res = await fetch(endpoints[provider], {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            model: modelName,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: convoHistory }
+            ],
+            temperature: 0.85,
+            max_tokens: 2000
+          })
+        });
+        if (!res.ok) throw new Error(await parseApiError(res));
+        const data = await res.json();
+        const msgObj = data?.choices?.[0]?.message;
+        const txt = msgObj?.content || msgObj?.reasoning || '';
+        if (!txt) throw new Error('Empty response');
+        return txt.trim();
+      }
 
-    if (provider === 'huggingface') {
-      const url = `https://api-inference.huggingface.co/models/${modelName}/v1/chat/completions`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${key}`
-        },
-        body: JSON.stringify({
-          model: modelName,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: convoHistory }
-          ],
-          max_tokens: 400
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const txt = data?.choices?.[0]?.message?.content;
-      if (!txt) throw new Error('Empty response');
-      return txt.trim();
-    }
+      if (provider === 'cohere') {
+        const res = await fetch('https://api.cohere.com/v2/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${cleanKey}`
+          },
+          body: JSON.stringify({
+            model: modelName,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: convoHistory }
+            ]
+          })
+        });
+        if (!res.ok) throw new Error(await parseApiError(res));
+        const data = await res.json();
+        const txt = data?.message?.content?.[0]?.text;
+        if (!txt) throw new Error('Empty response');
+        return txt.trim();
+      }
 
-    throw new Error('Unknown provider');
+      throw new Error('Unknown provider');
+    } catch (err) {
+      if (err instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(err.message)) {
+        throw new Error(
+          isAr
+            ? 'حظر المتصفح الاتصال المباشر (CORS) أو تعذر الوصول للشبكة. جرّب Google Gemini أو Groq أو OpenRouter لأنها تدعم الاتصال المباشر من المتصفح.'
+            : 'Browser blocked direct request (CORS) or network error. Try Google Gemini, Groq, or OpenRouter which allow direct browser calls.'
+        );
+      }
+      throw err;
+    }
   }
 
   function generateDemoReply(model, isReinforce) {
@@ -1187,7 +1254,14 @@ Keep it natural, conversational, and concise (3-5 sentences). Do not prefix your
       ? AI_MODELS.find(x => x.id === lastMsg.modelId)?.name
       : null;
 
+    const addressedOther = (lastMsg && lastMsg.senderType !== 'ai')
+      ? findAddressedOtherModel(lastMsg.text, model)
+      : null;
+
     if (isAr) {
+      if (addressedOther) {
+        return `عفواً يا صديقي، يبدو أن هذا السؤال موجه تحديداً لـ ${addressedOther.name} وليس لي! يمكنك الضغط على زر ${addressedOther.name} بالأسفل ليقوم بالرد عليك.`;
+      }
       if (isReinforce) {
         return `ولكي أوضح نقطتي أكثر، لو نظرنا لموضوع "${topicSnippet}..." من زاوية عملية، نجد أن الفكرة الأساسية ليست مجرد نظرية بل تجربة يومية نعيشها. إضافة على كلامي السابق، العامل الحاسم دائماً هو التوازن بين السرعة والجودة.`;
       }
@@ -1199,6 +1273,9 @@ Keep it natural, conversational, and concise (3-5 sentences). Do not prefix your
       }
       return `سعيد جداً بهذه القعدة الجميلة! بخصوص "${topicSnippet}..."، أرى أن الموضوع يستحق أن نقسمه لجانب عملي وجانب فكري حتى نصل لخلاصة مفيدة. متحمس أسمع رأي باقي الأصدقاء هنا.`;
     } else {
+      if (addressedOther) {
+        return `Excuse me, it looks like that question was addressed specifically to ${addressedOther.name}, not me! Feel free to click ${addressedOther.name}'s button below so they can jump in.`;
+      }
       if (isReinforce) {
         return `To build on my previous point about "${topicSnippet}...", the real difference comes down to execution and consistency. Adding a concrete lens here helps us move from theory to something anyone at this table can actually apply.`;
       }
@@ -1242,7 +1319,7 @@ Keep it natural, conversational, and concise (3-5 sentences). Do not prefix your
         <div class="space-y-2">
           <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">${isAr ? 'النموذج المستخدم' : 'Model'}</label>
           <select data-provider-model="${p.id}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs">
-            ${p.models.map(m => `<option value="${m}" ${saved.model === m ? 'selected' : ''}>${m}</option>`).join('')}
+            ${p.models.map(m => `<option value="${m}" ${(saved.model || p.defaultModel) === m ? 'selected' : ''}>${m}</option>`).join('')}
           </select>
 
           <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">${isAr ? 'مفتاح الـ API الخاص بك' : 'Your API Key'}</label>
@@ -1261,6 +1338,7 @@ Keep it natural, conversational, and concise (3-5 sentences). Do not prefix your
           </button>
           ${hasKey ? `<button type="button" data-clear-key="${p.id}" class="px-3 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-200 transition">${isAr ? 'مسح' : 'Clear'}</button>` : ''}
         </div>
+        <div data-test-status="${p.id}" class="hidden text-[11px] rounded-xl px-3 py-2 leading-relaxed"></div>
       `;
       grid.appendChild(card);
     });
@@ -1306,12 +1384,22 @@ Keep it natural, conversational, and concise (3-5 sentences). Do not prefix your
           showToast(isAr ? 'أدخل المفتاح أولاً للاختبار' : 'Enter a key first to test', 'error');
           return;
         }
+        const statusBox = grid.querySelector(`[data-test-status="${pid}"]`);
         btn.disabled = true;
         btn.textContent = '...';
+        statusBox.className = 'text-[11px] rounded-xl px-3 py-2 leading-relaxed bg-slate-200/70 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200';
+        statusBox.textContent = isAr ? 'جاري اختبار الاتصال...' : 'Testing connection...';
         try {
-          await callProviderAPI(pid, keyVal, modelVal, 'Reply with OK.', 'Say OK');
-          showToast(isAr ? 'المفتاح يعمل بنجاح!' : 'API key works!', 'success');
+          const reply = await callProviderAPI(pid, keyVal, modelVal, 'Reply briefly with OK.', 'Say OK');
+          state.apiKeys[pid] = { key: keyVal, model: modelVal };
+          saveUserKeys();
+          statusBox.className = 'text-[11px] rounded-xl px-3 py-2 leading-relaxed bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 font-medium';
+          statusBox.textContent = (isAr ? '✓ متصل ويعمل بنجاح! (تم الحفظ تلقائياً): ' : '✓ Connected & saved! Reply: ') + reply.slice(0, 60);
+          showToast(isAr ? 'المفتاح يعمل بنجاح وتم حفظه!' : 'API key works and was saved!', 'success');
+          renderModelSelector();
         } catch (e) {
+          statusBox.className = 'text-[11px] rounded-xl px-3 py-2 leading-relaxed bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-200 font-medium';
+          statusBox.textContent = (isAr ? '✕ فشل الاختبار: ' : '✕ Test failed: ') + e.message;
           showToast((isAr ? 'فشل الاختبار: ' : 'Test failed: ') + e.message, 'error');
         } finally {
           btn.disabled = false;
